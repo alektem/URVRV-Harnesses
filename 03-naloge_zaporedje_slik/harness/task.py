@@ -4,9 +4,10 @@ from pathlib import Path
 from typing import Any, Callable, Sequence
 import numpy as np
 
-# from .video_registry import ... # TODO
-# from .io import ... # TODO
+from .video_registry import VideoRegistry
+from .io import write_image, write_image_list
 from .task_report import report, title
+
 
 @dataclass
 class Task:
@@ -38,10 +39,11 @@ class Task:
         if self.split is not None:
             arrays = self.split(result)
         elif isinstance(result, list):
+            write_image_list(self.outputs[0], result)
             return
         elif isinstance(result, tuple):
             arrays = result
         else:
             arrays = [result]
         for path, arr in zip(self.outputs, arrays):
-            return
+            write_image(path, arr)
